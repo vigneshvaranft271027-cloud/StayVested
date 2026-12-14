@@ -200,7 +200,7 @@
     } else if (level === "red") {
       maybePushAlert(
         "Red Buffer Alert (80%+ used)",
-        `Drop room is now below 20% of your cushion before a margin call.`,
+        `Buffer reached 80%+ used. Only ${status.dropBeforeCallPct.toFixed(1)}% market drop room remains before a margin call.`,
         "red"
       );
     } else if (level === "amber") {
@@ -362,6 +362,34 @@
     );
   }
 
+  function showReviewerGuideModal() {
+    openModal(
+      "Reviewer Guide (2-Minute Walkthrough)",
+      `
+      <p class="muted">Everything is simulated with sample holdings so you can evaluate the entire Loan Against Securities journey on any phone.</p>
+      <div class="step-list" style="margin-bottom:12px;">
+        <div class="step-item">
+          <span class="step-num">1</span>
+          <div><strong>Full 3-Min Onboarding:</strong> Tap <em>Start 3-Minute Mobile Loan Journey</em>, tick Terms, enter demo OTP <strong>1234</strong>, link holdings, toggle which holdings to pledge/skip on <strong>A4</strong>, test the Comfort-Draw slider on <strong>A5</strong>, review the IRR-based KFS on <strong>A6</strong>, and enforce e-Stamp before e-Sign.</div>
+        </div>
+        <div class="step-item">
+          <span class="step-num">2</span>
+          <div><strong>Margin-Call Shield &amp; 1-Tap Cure:</strong> Tap <em>Jump Straight to Margin-Call Shield Demo</em>, trigger Amber/Red/Margin Call, and test 1-tap UPI part-repay, pledging unpledged holdings, collateral swap, or full release.</div>
+        </div>
+        <div class="step-item">
+          <span class="step-num">3</span>
+          <div><strong>Themes, Stress &amp; DPDP:</strong> Switch <em>Dark Pro / Light</em> in the topbar (or via <code>?theme=dark</code>), inspect the <code>-10%/-20%/-30%</code> stress test, Pre-Authorised Defence, and DPDP consent withdrawal.</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" id="guideJumpDemoBtn">Jump to Live Margin-Call Demo →</button>
+      `
+    );
+    document.getElementById("guideJumpDemoBtn").addEventListener("click", () => {
+      closeModal();
+      jumpDirectlyToActiveDemo();
+    });
+  }
+
   function showMarginGuideModal() {
     openModal(
       "Margin Calls Explained Simply",
@@ -456,9 +484,6 @@
 
   function goToScreen(screenName) {
     state.screen = screenName;
-    if (screenName === "A1") {
-      resetJourneyState();
-    }
     window.scrollTo({ top: 0, behavior: "smooth" });
     render();
   }
@@ -541,6 +566,7 @@
     const pm = getPortfolioMetrics(state, 0);
     const sampleComfort = Math.round((pm.baseCap * 0.60) / 1000) * 1000;
     const sampleOdds = getSimulatedOdds(60, pm.sharesWeight);
+    const hasActiveLoan = state.disbursed && state.loanBalance > 0 && !state.loanRepaidClosed;
 
     appMain.innerHTML = `
       <section class="hero-card">
@@ -558,6 +584,21 @@
         </div>
       </section>
 
+      ${
+        hasActiveLoan
+          ? `<div class="callout callout-green">
+               <span class="callout-icon">✓</span>
+               <div style="flex:1;">
+                 <strong>Active Loan Preserved (${fmtINR(state.loanBalance)})</strong><br/>
+                 Your live simulated loan with ${getLender().shortName} is still open.
+                 <div style="margin-top:8px;">
+                   <button type="button" class="btn btn-primary btn-sm" id="resumeActiveLoanBtn">Resume Live Loan Dashboard →</button>
+                 </div>
+               </div>
+             </div>`
+          : ""
+      }
+
       <!-- Dribbble Quick Snapshot Bento -->
       <section class="card">
         <div class="metric-grid" style="margin-bottom:12px;">
@@ -574,15 +615,18 @@
         </div>
 
         <button type="button" class="btn btn-primary" id="startJourneyBtn" style="margin-bottom:9px;">
-          Start 3-Minute Mobile Loan Journey →
+          ${hasActiveLoan ? "Start Fresh 3-Minute Loan Journey →" : "Start 3-Minute Mobile Loan Journey →"}
         </button>
         <button type="button" class="btn btn-secondary" id="jumpDemoBtn" style="margin-bottom:9px;">
           Jump Straight to Margin-Call Shield Demo
         </button>
-        <div class="btn-row">
+        <div class="btn-row" style="margin-bottom:8px;">
           <button type="button" class="btn btn-indigo btn-sm" id="openCalcBtn">Credit Calculator</button>
           <button type="button" class="btn btn-secondary btn-sm" id="openGuideBtn">How Margin Calls Work</button>
         </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="openReviewerGuideBtn">
+          Reviewer Guide (2-Min Walkthrough)
+        </button>
       </section>
 
       <section class="card">
@@ -624,9 +668,14 @@
       goToScreen("A2");
     });
 
+    const resumeBtn = document.getElementById("resumeActiveLoanBtn");
+    if (resumeBtn) {
+      resumeBtn.addEventListener("click", () => goToScreen("DASHBOARD"));
+    }
     document.getElementById("jumpDemoBtn").addEventListener("click", jumpDirectlyToActiveDemo);
     document.getElementById("openCalcBtn").addEventListener("click", showCalculatorModal);
     document.getElementById("openGuideBtn").addEventListener("click", showMarginGuideModal);
+    document.getElementById("openReviewerGuideBtn").addEventListener("click", showReviewerGuideModal);
   }
 
   // ------------------------------------------------------------
@@ -1732,7 +1781,10 @@
 
     const restartBtn = document.getElementById("restartDemoBtn");
     if (restartBtn) {
-      restartBtn.addEventListener("click", () => goToScreen("A1"));
+      restartBtn.addEventListener("click", () => {
+        resetJourneyState();
+        goToScreen("A1");
+      });
     }
 
     if (status.loan > 0) {
@@ -1918,6 +1970,7 @@
     });
 
     document.getElementById("restartFromDocsBtn").addEventListener("click", () => {
+      resetJourneyState();
       goToScreen("A1");
     });
   }
