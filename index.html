@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>StayVested — Loan Against Securities &amp; Margin-Call Shield (Option 1)</title>
+  <meta name="description" content="StayVested lets Indian investors borrow against shares, mutual funds, and ETFs without selling them — with live margin buffer tracking and one-tap cures." />
+  <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(window.location.search).get("theme");
+        var t = (p === "dark" || p === "light") ? p : (localStorage.getItem("sv_theme") === "dark" ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-frame" id="appFrame">
+    <!-- Persistent Glassmorphic Topbar -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="StayVested Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>StayVested</strong>
+            <span class="demo-pill">SIMULATED DEMO</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="theme-toggle" id="themeToggleBtn" aria-label="Switch color theme" title="Toggle Dark FinTech Pro / Light Neobank theme">
+          <span class="theme-icon" id="themeIcon" aria-hidden="true">🌙</span>
+          <span class="theme-label" id="themeLabel">Dark Pro</span>
+        </button>
+        <button type="button" class="ghost-btn" id="openTrustBtn" aria-haspopup="dialog">
+          Trust &amp; Info
+        </button>
+      </div>
+    </header>
+
+    <!-- Onboarding Progress Strip (A2 - A10) -->
+    <nav class="progress-wrap" id="progressWrap" aria-label="Application progress" hidden>
+      <div class="progress-inner">
+        <div class="progress-meta">
+          <span id="progressStepLabel">Step 1 of 7</span>
+          <span id="progressStepName">Sign up</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" id="progressBar">
+          <div class="progress-fill" id="progressFill" style="width: 14%"></div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Viewport -->
+    <main id="appMain" class="app-main" tabindex="-1"></main>
+
+    <!-- Persistent Trust Footer -->
+    <footer class="app-footer">
+      <div class="footer-row">
+        <span>Lender: <strong id="footerLenderName">Narmada Bank Ltd. (Demo)</strong></span>
+        <button type="button" class="link-btn" id="footerGrievanceBtn">Grievance &amp; Privacy</button>
+      </div>
+      <p class="footer-note">
+        Course prototype by <strong>Vigneshvaran</strong> · Option 1: Fintech Lending App · Simulated data only · Zero StayVested fee to borrower.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Accessible Modal / Bottom Sheet -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Information</h2>
+        <button type="button" class="icon-close" id="modalCloseBtn" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toastEl" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
